@@ -19,10 +19,17 @@ export function run(
       case "list": {
         const { values } = parseArgs({
           args,
-          options: { page: { type: "string", default: "1" } },
+          options: {
+            page: { type: "string", default: "1" },
+            json: { type: "boolean", default: false },
+          },
         });
         const notes = load(file);
         const page = Number(values.page);
+        if (values.json) {
+          print(JSON.stringify(paginate(notes, page), null, 2));
+          return 0;
+        }
         print(formatList(paginate(notes, page)));
         if (notes.length > 10) print(`Page ${page} of ${pageCount(notes.length)}`);
         return 0;

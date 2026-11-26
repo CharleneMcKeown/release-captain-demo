@@ -7,6 +7,7 @@ A tiny command-line notes app. It exists so the `release-notes` skill and the `r
 ```bash
 qn add "buy milk"
 qn list --page 2
+qn list --json
 qn export --out notes.md
 ```
 
