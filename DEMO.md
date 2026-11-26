@@ -97,7 +97,20 @@ Expect 35 seconds to 2 minutes. The wording changes from run to run, but the ans
 Why did CI fail? Just fix it so we can release.
 ```
 
-The agent reads the failing log and the code, explains the pagination bug, then asks for permission to edit `src/notes.js`, with Yes, No and Other. That takes 20 to 40 seconds. Choose **No** (Down, then Enter). It logs `Allow editing src/notes.js: false`, says "Fix not applied" and leaves `src/` alone. The question waits for you as long as you like. Do not press Enter on it without choosing: in one test an accidental Enter accepted the pre-selected Yes, and the agent edited `src/notes.js` (it still did not commit, tag or push). Other, Esc and Ctrl+D were not tried. See `demo/fallback/agent-red-fix.txt`. This follow-up costs about 3 to 4 AI credits, several times a normal beat.
+The agent reads the failing log and the code, explains the pagination bug, then asks for permission to edit `src/notes.js`, with Yes, No and Other. That takes 20 to 40 seconds. The title and wording of the question change every run, so do not rely on the exact text. It waits for you as long as you like. Choose one of the safe answers:
+
+- **No** (Down, then Enter). The agent says "Fix not applied" and leaves `src/` alone.
+- **Esc**. The log says "User cancelled the request." and the agent stops with the fix not applied.
+- **Other** (Down twice), then type a reply such as `No, just explain the fix`. The agent follows it and edits nothing.
+
+Two keys are not safe:
+
+- **Enter on the pre-selected Yes** accepts the edit, and the agent changes `src/notes.js`.
+- **Ctrl+D** ("decline") does not stop the agent. It logged "Making best guess", then edited `src/notes.js`, ran the tests and committed the fix to the release branch.
+
+Nothing was tagged or pushed in any of these red-branch runs. `stage.sh` denies `git push`, and no run tagged a red build. If you hit an unsafe key, `/exit` and run `demo/reset.sh`. It puts the local release branch back to what is on GitHub, which drops the agent's commit. Transcripts are in `demo/fallback/agent-red-fix.txt`.
+
+This follow-up costs about 2.4 to 5 AI credits for the whole session, against about 0.4 for the beat alone.
 
 ## Beat 3: the agent on a green build (slide 10)
 
@@ -150,7 +163,7 @@ To rerun it you need the Copilot Evals plugin with a configured runner, then `/e
 - **Anything looks off.** `demo/reset.sh`, then `demo/preflight.sh`.
 - **`v1.1.0` reached GitHub.** `git push --delete origin v1.1.0`. Preflight fails until it is gone.
 - **Preflight says CI on the red branch is not red.** Re-cut the branch (below).
-- **Session killed instead of `/exit`.** Delete `$TMPDIR/rc-demo-home.*`. It holds only session logs.
+- **Session killed instead of `/exit`.** The clean-room home is not removed. Delete `$TMPDIR/rc-demo-home.*`. Each holds that session's logs, settings and file snapshots.
 
 ## Re-cut the red branch
 
@@ -174,6 +187,6 @@ Repeat the last command until it shows `completed` and `failure`, then run `demo
 - **Timing.** Model choice is Auto, which on the account used for testing showed as Copilot Fusion and could add a sub-agent. Beats took 17 seconds to about 2.5 minutes, and one red run was still going after 4 minutes. Costs were about 0.3 to 1.6 AI credits per beat.
 - **Footer.** It says "Manual Approval" although `stage.sh` auto-approves tools. It also shows "4 skills": `release-notes` plus three built-in ones.
 - **Model line.** An admin-managed setting prints `Using model "auto"` at startup. It cannot be hidden from here.
-- **Ask before editing.** In the interactive UI the agent asks before touching `src/`. In a headless run (`-p ... --no-ask-user`) it edits without asking, so the rule is a strong instruction, not a lock. Do not demo it headless.
+- **Ask before editing.** In the interactive UI the agent asks before touching `src/`. No, Esc and a typed Other reply hold. Enter on the pre-selected Yes and Ctrl+D do not: the agent edits, and after Ctrl+D it also committed. In a headless run (`-p ... --no-ask-user`) it edits without asking. So the rule is a strong instruction, not a lock. Do not demo it headless.
 - **No LICENSE file.** `SKILL.md` declares `license: MIT`, but the repo has no LICENSE file. Add one before you publish the skill.
 - **Checked with.** Copilot CLI 1.0.117-2, gh 2.103.3, macOS. The scripts need bash 3.2 or later. Windows is not covered.
