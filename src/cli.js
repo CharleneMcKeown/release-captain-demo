@@ -11,7 +11,12 @@ export function run(
   try {
     switch (command) {
       case "add": {
-        const notes = add(load(file), args.join(" "));
+        const text = args.join(" ").trim();
+        if (!text) {
+          printErr("Note text is required.");
+          return 1;
+        }
+        const notes = add(load(file), text);
         save(file, notes);
         print(`Added note ${notes.length}`);
         return 0;

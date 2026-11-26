@@ -24,6 +24,14 @@ test("add then list shows the note", () => {
   assert.match(lines.at(-1), /^1\. buy milk \(/);
 });
 
+test("add rejects empty text", () => {
+  const { lines, errors, options } = setup();
+  assert.equal(run(["add", "  "], options), 1);
+  assert.equal(errors[0], "Note text is required.");
+  run(["list"], options);
+  assert.equal(lines.at(-1), "No notes yet.");
+});
+
 test("list --json prints the notes as JSON", () => {
   const { lines, options } = setup();
   run(["add", "buy milk"], options);
