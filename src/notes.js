@@ -19,5 +19,5 @@ export function paginate(notes, page = 1, pageSize = 10) {
 }
 
 export function pageCount(total, pageSize = 10) {
-  return Math.max(1, Math.ceil(total / pageSize));
+  return Math.floor(total / pageSize) + 1;
 }
