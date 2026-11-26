@@ -42,10 +42,10 @@ export function run(
       case "export": {
         const { values } = parseArgs({
           args,
-          options: { out: { type: "string" } },
+          options: { output: { type: "string" } },
         });
-        writeFileSync(values.out, toMarkdown(load(file)));
-        print(`Exported to ${values.out}`);
+        writeFileSync(values.output, toMarkdown(load(file)));
+        print(`Exported to ${values.output}`);
         return 0;
       }
       default:

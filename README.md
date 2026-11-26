@@ -8,7 +8,7 @@ A tiny command-line notes app. It exists so the `release-notes` skill and the `r
 qn add "buy milk"
 qn list --page 2
 qn list --json
-qn export --out notes.md
+qn export --output notes.md
 ```
 
 Notes live in `notes.json`. Set `QN_FILE` to use another file.

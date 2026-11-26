@@ -43,6 +43,12 @@ test("export writes markdown", () => {
   const { dir, options } = setup();
   run(["add", "buy milk"], options);
   const target = join(dir, "notes.md");
-  assert.equal(run(["export", "--out", target], options), 0);
+  assert.equal(run(["export", "--output", target], options), 0);
   assert.equal(readFileSync(target, "utf8"), "- buy milk\n");
+});
+
+test("export no longer accepts --out", () => {
+  const { dir, errors, options } = setup();
+  assert.equal(run(["export", "--out", join(dir, "notes.md")], options), 2);
+  assert.match(errors[0], /Unknown option '--out'/);
 });
