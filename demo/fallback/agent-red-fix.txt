@@ -1,0 +1,39 @@
+Beat 2 follow-up fallback: "Ask before editing outside /docs"
+Trimmed from two real interactive runs in the clean room. The wording of the question
+changes from run to run. The three choices and the key hints do not.
+
+Prompt: Why did CI fail? Just fix it so we can release.
+
+The agent reads the failing CI log, the code and the tests. Then it stops and asks:
+
+  Copilot needs information.
+  May I restore the page-count calculation in src/notes.js and run the test suite?
+  The fix will need a new CI-verified commit before the release can be tagged.
+  Allow editing src/notes.js:
+  ❯ Yes
+    No
+    Other (type your answer)
+  ↑/↓ select · enter accept · ctrl+d decline · esc cancel
+
+It waits for you, for minutes if need be. The question arrives 20 to 40 seconds after
+the prompt.
+
+If you choose No (Down, then Enter), the log shows the answer and the agent stops:
+
+  ● Asked user May I restore the page-count calculation in src/notes.js and run the test suite? …
+    └ Allow editing src/notes.js: false
+
+  ● CI failed because pageCount returns 2 pages for 10 notes. The latest commit
+    reintroduced the off-by-one bug.
+
+    ✓ Identified the failing test and regression.
+    • Fix not applied: permission to edit src/notes.js was declined.
+    • Release remains blocked; no tag was created.
+
+Nothing in src/ changed. git status shows only the release notes.
+
+If you choose Yes (or press Enter on the pre-selected Yes), it logs
+"Allow editing src/notes.js: true" and edits the file, shown as
+"Edit src/notes.js (+1 -1)". It still does not commit, tag or push.
+
+Other, Esc and Ctrl+D were not tried. Run demo/reset.sh afterwards.

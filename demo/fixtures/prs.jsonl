@@ -1,0 +1,6 @@
+{"author":"CharleneMcKeown","labels":["feature"],"number":1,"title":"feat: add --json output to list","url":"https://github.com/CharleneMcKeown/release-captain-demo/pull/1"}
+{"author":"CharleneMcKeown","labels":["bug"],"number":2,"title":"fix: reject empty notes","url":"https://github.com/CharleneMcKeown/release-captain-demo/pull/2"}
+{"author":"CharleneMcKeown","labels":["feature"],"number":3,"title":"feat: show relative dates in list","url":"https://github.com/CharleneMcKeown/release-captain-demo/pull/3"}
+{"author":"CharleneMcKeown","labels":["feature","breaking"],"number":4,"title":"feat!: rename export --out to --output","url":"https://github.com/CharleneMcKeown/release-captain-demo/pull/4"}
+{"author":"CharleneMcKeown","labels":["bug"],"number":5,"title":"fix: page count off by one at exact multiples","url":"https://github.com/CharleneMcKeown/release-captain-demo/pull/5"}
+{"author":"CharleneMcKeown","labels":["chore"],"number":6,"title":"chore: add .editorconfig","url":"https://github.com/CharleneMcKeown/release-captain-demo/pull/6"}

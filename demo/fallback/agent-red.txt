@@ -1,0 +1,30 @@
+Beat 2 fallback: the agent on the red release branch
+Trimmed from a real interactive run in the clean room (demo/stage.sh --agent release-captain).
+The commit and run IDs are replaced with placeholders, and the model name and to-do list
+lines are left out. Yours will differ, and the agent may hand part of the work to a
+sub-agent, as it did here.
+
+Prompt: Prepare release v1.1.0
+
+ ● skill(release-notes)
+
+ ● Release-captain  Prepare v1.1.0 release
+   │ Release checklist for v1.1.0
+   │ Shell Verify notes, workspace, commit, and tag status 3 lines…
+   │   git rev-parse HEAD && git status --short && git --no-pager diff -- docs/releases/v1.1.0.md && git --no-pager tag --list …
+
+ ● Release v1.1.0 is blocked on CI. Notes are in docs/releases/v1.1.0.md and remain
+   uncommitted. CI failed on <sha> (run <run-id>), so no tag was created.
+
+   ✓ Release notes prepared
+   ✓ CI checked on the target commit
+   • Create the local tag after CI passes; nothing was pushed
+
+Session: 0.6 AIC used
+
+A headless run of the same prompt ended with this checklist instead:
+
+   - [x] Release notes saved to docs/releases/v1.1.0.md
+   - [x] Notes cover merged PRs #1–#5; chore PR #6 is omitted
+   - [x] git diff --check passed
+   - [ ] Left for you: resolve the CI failure, then create the tag on the verified commit

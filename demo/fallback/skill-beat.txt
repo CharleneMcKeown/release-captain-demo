@@ -1,0 +1,39 @@
+Beat 1 fallback: the release-notes skill
+Trimmed from a real headless run in the clean room. The interactive screen shows the
+same steps. Wording and timing change from run to run.
+
+Prompt: Draft the release notes for v1.1.0
+
+ ● skill(release-notes)
+
+I’ll gather the changes since the prior tag and apply the repository’s release-note format.
+
+ MD Read .github/skills/release-notes/SKILL.md 16 lines read
+
+ MD Read .github/skills/release-notes/references/style-guide.md 42 lines read
+
+ MD Read .github/skills/release-notes/assets/template.md 15 lines read
+
+ $ Shell Find latest tags and worktree state 3 lines…
+   git tag --sort=-version:refname | head -10 && git status --short --branch
+
+ / Search "docs/releases/*.md" No matches found
+
+ $ Shell Collect merged PRs since v1.0.0 7 lines…
+   .github/skills/release-notes/scripts/collect-prs.sh v1.0.0
+
+The merged PRs include one breaking flag rename, three features, and two fixes; I’m recording them under the template’s sections.
+
+ ● Edit  Create docs/releases/v1.1.0.md (+17)
+
+ MD Read docs/releases/v1.1.0.md 17 lines read
+
+ $ Shell Check release notes diff 1 line…
+   git diff --check -- docs/releases/v1.1.0.md && git status --short -- docs/releases/v1.1.0.md
+
+Drafted release notes for **v1.1.0** in `docs/releases/v1.1.0.md`, covering the breaking flag rename, features, and fixes from merged PRs. `git diff --check` passed.
+
+Changes    +17 -0
+AI Credits 0.27 (17s)
+
+The file it wrote looks like release-notes-example.md in this folder.

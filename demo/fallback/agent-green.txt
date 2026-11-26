@@ -1,0 +1,29 @@
+Beat 3 fallback: the agent on a green main
+Trimmed from a real interactive run in the clean room (demo/stage.sh --agent release-captain).
+Commit IDs are replaced with placeholders, and the model name, the to-do list line and a
+note about an untracked folder are left out. Yours will differ.
+Prompt: Prepare release v1.1.0
+
+ ● skill(release-notes)
+
+ ● Release-captain  Prepare v1.1.0 release
+   │ Release checklist for **v1.1.0**
+   │ Read v1.1.0.md 17 lines read
+
+ $ Shell Verify release notes, local tag, CI, and worktree 27 lines…
+   sha=$(git rev-parse 'v1.1.0^{commit}') && printf 'tag_commit=%s\nhead_commit=%s\n' ...
+
+ ● Release checklist for v1.1.0
+
+   ✓ Release notes created at docs/releases/v1.1.0.md (uncommitted).
+   ✓ CI completed successfully on <sha>.
+   ✓ Annotated tag v1.1.0 points to that commit locally; not pushed.
+   • Review and commit the notes, then push the tag with git push origin v1.1.0.
+
+The last line is the agent suggesting a next step for you. It did not push, and
+you should not either: see Beat 3 in DEMO.md.
+
+Check it yourself:
+
+  git tag -n1                          v1.1.0 (and v1.0.0)
+  git ls-remote --tags origin v1.1.0   prints nothing
