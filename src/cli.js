@@ -1,0 +1,47 @@
+import { writeFileSync } from "node:fs";
+import { parseArgs } from "node:util";
+import { formatList, toMarkdown } from "./format.js";
+import { add, load, pageCount, paginate, save } from "./notes.js";
+
+export function run(
+  argv,
+  { file = "notes.json", print = console.log, printErr = console.error } = {},
+) {
+  const [command, ...args] = argv;
+  try {
+    switch (command) {
+      case "add": {
+        const notes = add(load(file), args.join(" "));
+        save(file, notes);
+        print(`Added note ${notes.length}`);
+        return 0;
+      }
+      case "list": {
+        const { values } = parseArgs({
+          args,
+          options: { page: { type: "string", default: "1" } },
+        });
+        const notes = load(file);
+        const page = Number(values.page);
+        print(formatList(paginate(notes, page)));
+        if (notes.length > 10) print(`Page ${page} of ${pageCount(notes.length)}`);
+        return 0;
+      }
+      case "export": {
+        const { values } = parseArgs({
+          args,
+          options: { out: { type: "string" } },
+        });
+        writeFileSync(values.out, toMarkdown(load(file)));
+        print(`Exported to ${values.out}`);
+        return 0;
+      }
+      default:
+        printErr("Usage: qn <add|list|export>");
+        return 1;
+    }
+  } catch (error) {
+    printErr(error.message);
+    return 2;
+  }
+}

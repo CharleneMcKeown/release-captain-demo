@@ -1,0 +1,16 @@
+{
+  "name": "quicknotes",
+  "version": "1.0.0",
+  "description": "A tiny command-line notes app. It exists so the release-notes skill and release-captain agent have something to release.",
+  "type": "module",
+  "bin": {
+    "qn": "bin/qn.js"
+  },
+  "scripts": {
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "license": "MIT"
+}
