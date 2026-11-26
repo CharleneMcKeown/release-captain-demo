@@ -24,6 +24,13 @@ test("add then list shows the note", () => {
   assert.match(lines.at(-1), /^1\. buy milk \(/);
 });
 
+test("list --json prints the notes as JSON", () => {
+  const { lines, options } = setup();
+  run(["add", "buy milk"], options);
+  assert.equal(run(["list", "--json"], options), 0);
+  assert.equal(JSON.parse(lines.at(-1))[0].text, "buy milk");
+});
+
 test("export writes markdown", () => {
   const { dir, options } = setup();
   run(["add", "buy milk"], options);
