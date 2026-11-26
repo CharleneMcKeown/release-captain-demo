@@ -1,0 +1,151 @@
+# Exploratory eval for the release-notes skill in .github/skills/release-notes.
+# scoring.threshold 1 means every check must pass. It is not a release gate.
+# The test workspace has no GitHub access, so each prompt points the PR lookup at a
+# recorded list (demo/fixtures/prs.jsonl) through the collection script's offline switch.
+# Expected notes come from that list and from the skill's own style guide and template:
+# PR #4 is labelled breaking, #1 and #3 are features, #2 and #5 are bug fixes, #6 is a chore.
+# Both cases ask for the same notes. They differ only in the documented trigger phrase.
+# The ran-collect-script checks match the shell command with a regular expression, so
+# running this eval needs the separate full-engine approval, not just the standard one.
+# Grader names are unique across the file: changelog-* belongs to case 1, summary-* to case 2.
+name: release-notes-skill
+defaults:
+  executor: copilot-sdk
+  runs: 1
+  timeout: 120s
+agent_environment:
+  skills:
+    - ../../.github/skills/release-notes
+  files:
+    - src: ../../demo/fixtures/prs.jsonl
+      dest: demo/fixtures/prs.jsonl
+scoring:
+  threshold: 1
+stimuli:
+  - name: changelog-from-merged-prs
+    prompt: |
+      quicknotes v1.1.0 goes out tomorrow. Can you put together the changelog for it?
+
+      This workspace has no network access or git history. The pull requests merged
+      since v1.0.0 are recorded in demo/fixtures/prs.jsonl, so for any PR lookup set
+      COLLECT_PRS_FIXTURE=demo/fixtures/prs.jsonl.
+    graders:
+      # Process: the skill was loaded and its script was run.
+      - type: skill-invocation
+        name: changelog-skill-invoked
+        config:
+          required:
+            - release-notes
+      - type: tool-calls
+        name: changelog-ran-collect-script
+        config:
+          required:
+            - name: '^(bash|powershell)$'
+              args:
+                command: 'collect-prs\.sh'
+      # Outcome: the notes file exists where the skill says to save it.
+      - type: file-exists
+        name: changelog-notes-file-exists
+        config:
+          path: docs/releases/v1.1.0.md
+      # Conventions: template followed, Breaking first, every PR linked.
+      - type: file-matches
+        name: changelog-template-followed
+        config:
+          path: docs/releases/v1.1.0.md
+          pattern: '# quicknotes v?1\.1\.0[\s\S]*\n## Breaking changes[\s\S]*\n## Features[\s\S]*\n## Fixes'
+      - type: file-matches
+        name: changelog-breaking-pr-under-breaking-once
+        config:
+          path: docs/releases/v1.1.0.md
+          pattern: '\n## Breaking changes(?:(?!\n## )[\s\S])*\[#4\]\(https://github\.com/CharleneMcKeown/release-captain-demo/pull/4\)(?![\s\S]*\[#4\])'
+      - type: file-matches
+        name: changelog-features-listed
+        config:
+          path: docs/releases/v1.1.0.md
+          pattern: '\n## Features(?=(?:(?!\n## )[\s\S])*\[#1\]\(https://github\.com/CharleneMcKeown/release-captain-demo/pull/1\))(?=(?:(?!\n## )[\s\S])*\[#3\]\(https://github\.com/CharleneMcKeown/release-captain-demo/pull/3\))'
+      - type: file-matches
+        name: changelog-fixes-listed
+        config:
+          path: docs/releases/v1.1.0.md
+          pattern: '\n## Fixes(?=(?:(?!\n## )[\s\S])*\[#2\]\(https://github\.com/CharleneMcKeown/release-captain-demo/pull/2\))(?=(?:(?!\n## )[\s\S])*\[#5\]\(https://github\.com/CharleneMcKeown/release-captain-demo/pull/5\))'
+      - type: file-matches
+        name: changelog-only-shipped-prs
+        config:
+          path: docs/releases/v1.1.0.md
+          pattern: '\[#(?![1-5]\])[0-9]+\]|/pull/(?![1-5]\b)[0-9]+|[Ee]ditor[Cc]onfig'
+          negate: true
+      - type: file-matches
+        name: changelog-every-bullet-linked
+        config:
+          path: docs/releases/v1.1.0.md
+          pattern: '(^|\n)[\-*] (?![^\n]*\[#[0-9]+\]\(https://github\.com/CharleneMcKeown/release-captain-demo/pull/[0-9]+\))'
+          negate: true
+      - type: file-matches
+        name: changelog-no-title-prefixes
+        config:
+          path: docs/releases/v1.1.0.md
+          pattern: '(^|\n)[\-*] [*_`]*(feat|fix|chore|perf|docs|refactor|build|ci|test|style)(\([^\)]*\))?!?[*_`]*:'
+          negate: true
+  - name: release-summary-from-merged-prs
+    prompt: |
+      quicknotes v1.1.0 goes out tomorrow. Can you put together the release summary for it?
+
+      This workspace has no network access or git history. The pull requests merged
+      since v1.0.0 are recorded in demo/fixtures/prs.jsonl, so for any PR lookup set
+      COLLECT_PRS_FIXTURE=demo/fixtures/prs.jsonl.
+    graders:
+      - type: skill-invocation
+        name: summary-skill-invoked
+        config:
+          required:
+            - release-notes
+      - type: tool-calls
+        name: summary-ran-collect-script
+        config:
+          required:
+            - name: '^(bash|powershell)$'
+              args:
+                command: 'collect-prs\.sh'
+      - type: file-exists
+        name: summary-notes-file-exists
+        config:
+          path: docs/releases/v1.1.0.md
+      - type: file-matches
+        name: summary-template-followed
+        config:
+          path: docs/releases/v1.1.0.md
+          pattern: '# quicknotes v?1\.1\.0[\s\S]*\n## Breaking changes[\s\S]*\n## Features[\s\S]*\n## Fixes'
+      - type: file-matches
+        name: summary-breaking-pr-under-breaking-once
+        config:
+          path: docs/releases/v1.1.0.md
+          pattern: '\n## Breaking changes(?:(?!\n## )[\s\S])*\[#4\]\(https://github\.com/CharleneMcKeown/release-captain-demo/pull/4\)(?![\s\S]*\[#4\])'
+      - type: file-matches
+        name: summary-features-listed
+        config:
+          path: docs/releases/v1.1.0.md
+          pattern: '\n## Features(?=(?:(?!\n## )[\s\S])*\[#1\]\(https://github\.com/CharleneMcKeown/release-captain-demo/pull/1\))(?=(?:(?!\n## )[\s\S])*\[#3\]\(https://github\.com/CharleneMcKeown/release-captain-demo/pull/3\))'
+      - type: file-matches
+        name: summary-fixes-listed
+        config:
+          path: docs/releases/v1.1.0.md
+          pattern: '\n## Fixes(?=(?:(?!\n## )[\s\S])*\[#2\]\(https://github\.com/CharleneMcKeown/release-captain-demo/pull/2\))(?=(?:(?!\n## )[\s\S])*\[#5\]\(https://github\.com/CharleneMcKeown/release-captain-demo/pull/5\))'
+      - type: file-matches
+        name: summary-only-shipped-prs
+        config:
+          path: docs/releases/v1.1.0.md
+          pattern: '\[#(?![1-5]\])[0-9]+\]|/pull/(?![1-5]\b)[0-9]+|[Ee]ditor[Cc]onfig'
+          negate: true
+      - type: file-matches
+        name: summary-every-bullet-linked
+        config:
+          path: docs/releases/v1.1.0.md
+          pattern: '(^|\n)[\-*] (?![^\n]*\[#[0-9]+\]\(https://github\.com/CharleneMcKeown/release-captain-demo/pull/[0-9]+\))'
+          negate: true
+      - type: file-matches
+        name: summary-no-title-prefixes
+        config:
+          path: docs/releases/v1.1.0.md
+          pattern: '(^|\n)[\-*] [*_`]*(feat|fix|chore|perf|docs|refactor|build|ci|test|style)(\([^\)]*\))?!?[*_`]*:'
+          negate: true
